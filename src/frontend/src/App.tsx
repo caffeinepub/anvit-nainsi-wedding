@@ -1151,6 +1151,37 @@ const EVENTS = [
 // ─── Main App ────────────────────────────────────────────────────────────────
 export default function App() {
   const [curtainDone, setCurtainDone] = useState(false);
+
+  // Countdown to wedding: 21 April 2026, 5:00 PM IST (UTC+5:30)
+  const [countdown, setCountdown] = useState({
+    days: 0,
+    hours: 0,
+    minutes: 0,
+    seconds: 0,
+    done: false,
+  });
+  useEffect(() => {
+    const target = new Date("2026-04-21T11:30:00Z");
+    const tick = () => {
+      const now = new Date();
+      const diff = target.getTime() - now.getTime();
+      if (diff <= 0) {
+        setCountdown({ days: 0, hours: 0, minutes: 0, seconds: 0, done: true });
+        return;
+      }
+      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const hours = Math.floor(
+        (diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60),
+      );
+      const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+      const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+      setCountdown({ days, hours, minutes, seconds, done: false });
+    };
+    tick();
+    const id = setInterval(tick, 1000);
+    return () => clearInterval(id);
+  }, []);
+
   useScrollReveal();
 
   // Re-trigger scroll reveal after curtain done
@@ -2002,6 +2033,97 @@ export default function App() {
               </div>
             </div>
 
+            {/* Countdown Timer */}
+            <div
+              className="reveal-on-scroll"
+              style={{
+                transitionDelay: "0.45s",
+                textAlign: "center",
+                marginBottom: "2.5rem",
+              }}
+            >
+              <p
+                style={{
+                  fontFamily: "Cinzel Decorative, serif",
+                  fontSize: "0.85rem",
+                  letterSpacing: "0.2em",
+                  textTransform: "uppercase",
+                  color: "oklch(0.78 0.14 75)",
+                  marginBottom: "1.25rem",
+                  opacity: 0.9,
+                }}
+              >
+                Days Until the Wedding
+              </p>
+              {countdown.done ? (
+                <p
+                  style={{
+                    fontFamily: "Cinzel Decorative, serif",
+                    fontSize: "1.6rem",
+                    color: "oklch(0.88 0.16 78)",
+                    letterSpacing: "0.1em",
+                  }}
+                >
+                  🌸 Today is the day! 🌸
+                </p>
+              ) : (
+                <div
+                  style={{
+                    display: "flex",
+                    justifyContent: "center",
+                    gap: "1rem",
+                    flexWrap: "wrap",
+                  }}
+                >
+                  {[
+                    { value: countdown.days, label: "Days" },
+                    { value: countdown.hours, label: "Hours" },
+                    { value: countdown.minutes, label: "Minutes" },
+                    { value: countdown.seconds, label: "Seconds" },
+                  ].map(({ value, label }) => (
+                    <div
+                      key={label}
+                      style={{
+                        background:
+                          "linear-gradient(135deg, oklch(0.22 0.08 22) 0%, oklch(0.18 0.06 22) 100%)",
+                        border: "1px solid oklch(0.78 0.14 75 / 0.5)",
+                        borderRadius: "6px",
+                        padding: "1rem 1.25rem",
+                        minWidth: "80px",
+                        boxShadow:
+                          "0 4px 16px oklch(0.78 0.14 75 / 0.15), inset 0 1px 0 oklch(0.78 0.14 75 / 0.1)",
+                      }}
+                    >
+                      <div
+                        style={{
+                          fontFamily: "Cinzel Decorative, serif",
+                          fontSize: "2.2rem",
+                          fontWeight: 700,
+                          color: "oklch(0.88 0.16 78)",
+                          lineHeight: 1,
+                          marginBottom: "0.4rem",
+                          textShadow: "0 0 20px oklch(0.78 0.14 75 / 0.5)",
+                        }}
+                      >
+                        {String(value).padStart(2, "0")}
+                      </div>
+                      <div
+                        style={{
+                          fontFamily: "Lato, sans-serif",
+                          fontSize: "0.65rem",
+                          letterSpacing: "0.15em",
+                          textTransform: "uppercase",
+                          color: "oklch(0.78 0.14 75 / 0.8)",
+                        }}
+                      >
+                        {label}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
             {/* Directions button */}
             <div
               className="reveal-on-scroll"
@@ -2048,6 +2170,139 @@ export default function App() {
                 Get Directions
               </a>
             </div>
+          </div>
+        </section>
+
+        {/* ── QUOTES & CONTACT ───────────────────────────────────────── */}
+        <section
+          style={{
+            background:
+              "linear-gradient(180deg, oklch(0.12 0.04 22) 0%, oklch(0.15 0.05 25) 100%)",
+            padding: "clamp(3rem, 8vw, 6rem) clamp(1rem, 5vw, 4rem)",
+            textAlign: "center",
+            position: "relative",
+          }}
+        >
+          <GoldDivider />
+          <div style={{ marginTop: "3rem", marginBottom: "3rem" }}>
+            <h2
+              style={{
+                fontFamily: "Cinzel Decorative, serif",
+                fontSize: "clamp(1.2rem, 3vw, 1.8rem)",
+                color: "oklch(0.88 0.16 78)",
+                letterSpacing: "0.2em",
+                marginBottom: "3rem",
+              }}
+            >
+              Words of Blessings
+            </h2>
+
+            {[
+              {
+                quote:
+                  "A successful marriage requires falling in love many times, always with the same person.",
+                author: "— Mignon McLaughlin",
+              },
+              {
+                quote: "The best thing to hold onto in life is each other.",
+                author: "— Audrey Hepburn",
+              },
+              {
+                quote:
+                  "Whatever our souls are made of, his and hers are the same.",
+                author: "— Emily Brontë",
+              },
+            ].map(({ quote, author }, i) => (
+              <div
+                key={quote}
+                className="reveal-on-scroll"
+                style={{
+                  transitionDelay: `${i * 0.15}s`,
+                  maxWidth: "650px",
+                  margin: "0 auto 2.5rem",
+                  padding: "2rem",
+                  background: "oklch(0.78 0.14 75 / 0.06)",
+                  border: "1px solid oklch(0.78 0.14 75 / 0.2)",
+                  borderRadius: "6px",
+                }}
+              >
+                <p
+                  style={{
+                    fontFamily: "Cormorant Garamond, serif",
+                    fontStyle: "italic",
+                    fontSize: "clamp(1rem, 2.2vw, 1.3rem)",
+                    color: "oklch(0.88 0.08 75)",
+                    lineHeight: 1.8,
+                    marginBottom: "0.75rem",
+                  }}
+                >
+                  ❝ {quote} ❞
+                </p>
+                <p
+                  style={{
+                    fontFamily: "Lato, sans-serif",
+                    fontSize: "0.85rem",
+                    letterSpacing: "0.12em",
+                    color: "oklch(0.72 0.1 70)",
+                  }}
+                >
+                  {author}
+                </p>
+              </div>
+            ))}
+          </div>
+
+          <GoldDivider />
+
+          {/* Contact */}
+          <div
+            className="reveal-on-scroll"
+            style={{
+              marginTop: "3rem",
+              padding: "2rem",
+              maxWidth: "500px",
+              margin: "3rem auto 0",
+              background: "oklch(0.78 0.14 75 / 0.06)",
+              border: "1px solid oklch(0.78 0.14 75 / 0.2)",
+              borderRadius: "6px",
+            }}
+          >
+            <h3
+              style={{
+                fontFamily: "Cinzel Decorative, serif",
+                fontSize: "clamp(1rem, 2.5vw, 1.3rem)",
+                color: "oklch(0.88 0.16 78)",
+                letterSpacing: "0.2em",
+                marginBottom: "1rem",
+              }}
+            >
+              For Queries
+            </h3>
+            <p
+              style={{
+                fontFamily: "Cormorant Garamond, serif",
+                fontSize: "clamp(1rem, 2vw, 1.2rem)",
+                color: "oklch(0.85 0.08 75)",
+                marginBottom: "0.5rem",
+              }}
+            >
+              Feel free to reach out to us
+            </p>
+            <a
+              href="tel:+918109944070"
+              style={{
+                fontFamily: "Lato, sans-serif",
+                fontSize: "clamp(1.1rem, 2.5vw, 1.4rem)",
+                fontWeight: 700,
+                color: "oklch(0.88 0.16 78)",
+                textDecoration: "none",
+                letterSpacing: "0.1em",
+                display: "inline-block",
+                marginTop: "0.5rem",
+              }}
+            >
+              📞 +91 8109944070
+            </a>
           </div>
         </section>
 
